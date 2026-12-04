@@ -31,8 +31,11 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .note{color:var(--stage-ink);font:500 13px/18px var(--font-sans);margin:0;text-align:center}
 .note button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
 .phone{color-scheme:light;position:relative;width:393px;height:852px;max-height:calc(100svh - 96px);background:var(--surface-default);border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #111,0 0 0 11px #3a3a3a;display:flex;flex-direction:column;color:var(--text-default)}
-.status{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 52px;font:590 17px/22px -apple-system,"SF Pro Text",system-ui,sans-serif}
-.status svg{display:block}
+/* Status bar from Figma [AU]Header Nav > Status Bar: time centred in the left 35.75%, levels centred in the right 35.75% */
+.status{height:54px;flex:none;position:relative}
+.status .time{position:absolute;left:0;width:35.75%;top:18.3px;text-align:center;font:590 17px/22px -apple-system,"SF Pro Text",system-ui,sans-serif;color:#222}
+.status .levels{position:absolute;right:0;width:35.75%;top:0;height:54px}
+.status .levels svg{position:absolute;left:50%;top:23px;transform:translateX(-40.25px);display:block}
 .nav{height:54px;flex:none;margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
 .nav button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:22px;color:var(--icon-default);cursor:pointer}
 .nav button:hover{background:var(--fill-selection-base)}
@@ -56,7 +59,7 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .bot .mark{flex:none;overflow:visible}
 .bot p{margin:0;animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.dock{flex:none;padding:8px 16px 30px;background:var(--surface-default)}
+.dock{flex:none;margin:0;padding:8px 16px 30px;background:var(--surface-default)}
 .field{height:56px;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
 .field:hover{border-color:var(--border-hover)}
 .field:focus-within{border-color:var(--border-focus)}
@@ -68,23 +71,24 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .send:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
 .dock{transition:padding .28s cubic-bezier(.2,.8,.2,1)}
 .phone.kbopen .dock{padding-bottom:8px}
-.kb{flex:none;height:0;overflow:hidden;background:#d1d4da;transition:height .28s cubic-bezier(.2,.8,.2,1)}
-.phone.kbopen .kb{height:291px}
-.kb-in{height:291px;display:flex;flex-direction:column;padding:8px 3px 0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.row{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
-.row.split{justify-content:space-between}
-.row .mid{display:flex;gap:6px;flex:0 0 calc((100% - 54px)/10*7 + 36px)}
-.k{flex:0 0 calc((100% - 54px)/10);height:42px;padding:0;border:0;border-radius:5px;background:#fff;box-shadow:0 1px 0 #8a8b8f;color:#000;font:400 23px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer}
-.row .mid .k{flex:1}
-.k:active{background:#aeb3bd}
-.k.mod{background:#aeb3bd;flex:0 0 42px}
-.k.mod:active{background:#fff}
-.k.mod.on{background:#fff}
-.k.wide{flex:0 0 88px;font-size:16px}
-.k.space{flex:1;font-size:16px}
-.k.ret{flex:0 0 88px;font-size:16px}
+/* iOS 27 Liquid Glass keyboard, from Figma "keyboard" (8:9685): 309pt, 27pt top corners, 43pt keys at 8.5pt radius */
+.kb{flex:none;height:0;overflow:hidden;border-radius:27px 27px 0 0;background:#e6e9ed;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+.phone.kbopen .kb{height:309px}
+.kb-in{height:309px;display:flex;flex-direction:column;padding-top:26px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#keys{display:flex;flex-direction:column;gap:11px;padding:0 6.67px}
+.row{display:flex;gap:6px;align-items:center}
+.row.r2{padding:0 20px}
+.row.r3{gap:14.25px}
+.row .mid{display:flex;gap:6px;flex:1}
+.k{flex:1;height:43px;padding:0 0 5px;border:0;border-radius:8.5px;background:#fff;color:#000;font:460 25px/30px -apple-system,"SF Pro Text",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;transition:background .08s}
+.k:active{background:#c9ccd3}
+.k.mod{flex:0 0 45px;padding:0}
+.k.wide{flex:0 0 92px;padding:0;font-size:18px;line-height:21px}
+.k.space{flex:1}
+.k.ret{flex:0 0 92px;padding:0}
+.k svg{display:block}
 .kb.caps .k.l{text-transform:uppercase}
-.kb-foot{flex:1;display:flex;justify-content:space-between;align-items:flex-start;padding:4px 26px 0;color:#50555c}
+.kb-foot{height:78px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 32px 2px;color:rgba(34,43,89,.63)}
 .kb-foot svg{display:block}
 /* Aura ModalOverlay + BottomSheet (Info template with content slot) + ListItemMD activity rows */
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
@@ -131,8 +135,11 @@ html,body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:n
 <div class="wrap">
   <div class="phone" id="phone">
     <div class="status" aria-hidden="true">
-      <span>9:41</span>
-      <svg width="78" height="13" viewBox="0 0 78 13" fill="#222"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><path d="M31 3.3a9 9 0 0 1 11.7 0l1.2-1.3a10.8 10.8 0 0 0-14.1 0zM33.2 5.7a5.8 5.8 0 0 1 7.3 0l1.2-1.3a7.6 7.6 0 0 0-9.7 0zM36.9 11.5l2.3-2.5a3 3 0 0 0-4.6 0z"/><rect x="51" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="#222" opacity=".35"/><rect x="53" y="2.5" width="20" height="8" rx="2.2"/><rect x="76" y="4.5" width="1.5" height="4" rx=".7" opacity=".4"/></svg>
+      <span class="time">9:41</span>
+      <span class="levels">
+        <!-- cellular 19.2 x 12.2, wifi 17.1 x 12.3, battery 25 x 13 (35% border, 21 x 9 capacity, 1.3 cap); spacing from Figma -->
+        <svg width="80" height="13" viewBox="0 0 80 13" fill="#222"><rect x="0" y="8.4" width="3.2" height="3.8" rx="1"/><rect x="5.3" y="6.2" width="3.2" height="6" rx="1"/><rect x="10.7" y="3.6" width="3.2" height="8.6" rx="1"/><rect x="16" y=".8" width="3.2" height="11.4" rx="1"/><path transform="translate(2.2 0)" d="M33.1 2.4c2.5 0 4.8.95 6.5 2.5.13.12.33.12.46-.01l1.27-1.29a.35.35 0 0 0 0-.5 11.6 11.6 0 0 0-16.46 0 .35.35 0 0 0 0 .5l1.27 1.29c.13.13.33.13.46.01a9.5 9.5 0 0 1 6.5-2.5zm0 4.1c1.37 0 2.62.5 3.6 1.34.13.12.33.11.46-.02l1.27-1.29a.35.35 0 0 0-.01-.5 7.5 7.5 0 0 0-10.64 0 .35.35 0 0 0 0 .5l1.27 1.29c.13.13.33.14.46.02a5.4 5.4 0 0 1 3.59-1.34zm2.5 2.82a.35.35 0 0 0 0-.51 3.6 3.6 0 0 0-5 0 .35.35 0 0 0 0 .51l2.25 2.27c.14.14.36.14.5 0z"/><rect x="52.5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="#222" opacity=".35"/><rect x="54" y="2" width="21" height="9" rx="2.5"/><path d="M78 4.4v4.2a2.3 2.3 0 0 0 1.33-2.1A2.3 2.3 0 0 0 78 4.4z" opacity=".4"/></svg>
+      </span>
     </div>
     <div class="nav">
       <button id="back" aria-label="Back (restarts the chat)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 13.325l4.35 4.349c.266.266.397.58.394.94-.004.361-.138.675-.404.94-.266.25-.58.376-.94.38-.361.004-.675-.127-.94-.393l-6.6-6.6a1.4 1.4 0 0 1-.39-.94c0-.171.033-.338.098-.502.065-.164.162-.31.29-.438l6.614-6.614c.259-.259.568-.388.928-.388.36 0 .672.13.938.388.266.266.4.581.4.946 0 .364-.134.68-.4.945L8.602 10.675h10.553c.368 0 .681.129.939.386.257.258.386.57.386.939s-.129.681-.386.939a1.278 1.278 0 0 1-.939.386z"/></svg></button>
@@ -150,8 +157,8 @@ html,body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:n
       <div class="kb-in">
         <div id="keys"></div>
         <div class="kb-foot">
-          <svg width="27" height="27" viewBox="0 0 27 27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="13.5" r="11.5"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="11" r=".6" fill="currentColor"/><path d="M8.5 16c1.2 1.8 2.9 2.7 5 2.7s3.8-.9 5-2.7"/></svg>
-          <svg width="27" height="27" viewBox="0 0 27 27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9.5" y="2.5" width="8" height="14" rx="4"/><path d="M5.5 12.5a8 8 0 0 0 16 0M13.5 20.5v4"/></svg>
+          <svg width="27" height="27" viewBox="0 0 27 27" fill="none"><circle cx="13.4" cy="13.4" r="12" stroke="currentColor" stroke-width="1.7"/><ellipse cx="9.4" cy="10.6" rx="1.5" ry="2" fill="currentColor"/><ellipse cx="17.4" cy="10.6" rx="1.5" ry="2" fill="currentColor"/><path d="M7.6 15.4h11.6c-.5 3-2.9 5.2-5.8 5.2s-5.3-2.2-5.8-5.2z" fill="currentColor"/></svg>
+          <svg width="18" height="26" viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1.2" width="8" height="14.6" rx="4" fill="currentColor" stroke="none"/><path d="M1.5 11.5a7.5 7.5 0 0 0 15 0M9 19v5.5"/></svg>
         </div>
       </div>
     </div>
@@ -258,26 +265,29 @@ scroll.addEventListener('click',e=>{
 /* Simulated iOS keyboard: slides up while the reply field has focus. Real typing still works.
    On touch devices the phone's own keyboard appears instead. */
 const phone=$('#phone'),kb=$('#kb'),keys=$('#keys');
-const SHIFT='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 3 3 11.5h4.5V18h7v-6.5H19z"/></svg>';
-const SHIFT_ON='<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 3 3 11.5h4.5V18h7v-6.5H19z"/></svg>';
-const DEL='<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h15a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8L1.5 10z"/><path d="m12 6.5 7 7m0-7-7 7"/></svg>';
+/* SF Symbols from the Figma keys: shift.fill, delete.left, return */
+const SHIFT='<svg width="22" height="21" viewBox="0 0 22 21" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M11 2 2.2 11.4h4.9v6.8h7.8v-6.8h4.9z"/></svg>';
+const SHIFT_ON=SHIFT;
+const DEL='<svg width="25" height="19" viewBox="0 0 25 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 1.5h13a2.3 2.3 0 0 1 2.3 2.3v11.4a2.3 2.3 0 0 1-2.3 2.3h-13L1.5 9.5z"/><path d="m11.6 6 7 7m0-7-7 7"/></svg>';
+const RET='<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 1.5v6.2a2.8 2.8 0 0 1-2.8 2.8H3"/><path d="M7.2 6.3 3 10.5l4.2 4.2"/></svg>';
 const LAYOUT={
   abc:['qwertyuiop','asdfghjkl','zxcvbnm'],
   num:['1234567890','-/:;()$&@"','.,?!\'']
 };
 let mode='abc',shift=false;
 const touch=matchMedia('(pointer: coarse)');
-function autoShift(){shift=mode==='abc'&&(/^\s*$/.test(input.value)||/[.?!]\s$/.test(input.value))}
+/* Figma shows the lowercase plane by default, so there is no auto-shift; shift is one-shot */
+function autoShift(){}
 function renderKeys(){
   const [r1,r2,r3]=LAYOUT[mode];
   const k=(c,cls='l')=>'<button type="button" tabindex="-1" class="k '+cls+'" data-c="'+esc(c)+'">'+esc(c)+'</button>';
   const left=mode==='abc'?'<button type="button" tabindex="-1" class="k mod'+(shift?' on':'')+'" data-a="shift" aria-label="Shift">'+(shift?SHIFT_ON:SHIFT)+'</button>'
-                         :'<button type="button" tabindex="-1" class="k mod" data-a="none" style="font-size:16px">#+=</button>';
+                         :'<button type="button" tabindex="-1" class="k mod" data-a="none" style="font-size:18px;line-height:21px">#+=</button>';
   keys.innerHTML=
     '<div class="row">'+[...r1].map(c=>k(c)).join('')+'</div>'+
-    '<div class="row">'+[...r2].map(c=>k(c)).join('')+'</div>'+
-    '<div class="row split">'+left+'<div class="mid">'+[...r3].map(c=>k(c)).join('')+'</div><button type="button" tabindex="-1" class="k mod" data-a="del" aria-label="Delete">'+DEL+'</button></div>'+
-    '<div class="row"><button type="button" tabindex="-1" class="k mod wide" data-a="mode">'+(mode==='abc'?'123':'ABC')+'</button><button type="button" tabindex="-1" class="k space" data-a="space">space</button><button type="button" tabindex="-1" class="k mod ret" data-a="ret">return</button></div>';
+    '<div class="row'+(mode==='abc'?' r2':'')+'">'+[...r2].map(c=>k(c)).join('')+'</div>'+
+    '<div class="row r3">'+left+'<div class="mid">'+[...r3].map(c=>k(c)).join('')+'</div><button type="button" tabindex="-1" class="k mod" data-a="del" aria-label="Delete">'+DEL+'</button></div>'+
+    '<div class="row"><button type="button" tabindex="-1" class="k wide" data-a="mode">'+'ABC'+'</button><button type="button" tabindex="-1" class="k space" data-a="space" aria-label="Space"></button><button type="button" tabindex="-1" class="k ret" data-a="ret" aria-label="Return">'+RET+'</button></div>';
   kb.classList.toggle('caps',shift);
 }
 function put(t){
