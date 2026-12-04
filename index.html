@@ -46,6 +46,9 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .greet .mark{width:24px;height:24px;color:var(--icon-brand)}
 .greet h1{margin:8px 0 0;font:600 30px/36px var(--font-sans);letter-spacing:0}
 .chips{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+/* Legal disclaimer, Figma node 11:10215: Aura caption 10/14 Regular, text-subdued */
+.legal{margin:0;font:420 10px/14px var(--font-sans);color:var(--text-subdued)}
+.legal-link{text-decoration:underline;text-underline-position:from-font}
 /* Aura ChipSelector states: Default, Hover [Pending] = Default, Focus, Pressed, Selected, Disabled */
 .chip{height:40px;padding:6px 16px;border-radius:200px;background:var(--fill-selection-base);border:1px solid transparent;color:var(--text-default);font:500 14px/19px var(--font-sans);cursor:pointer;white-space:nowrap;outline:none}
 .chip:focus-visible{border-color:var(--border-focus)}
@@ -202,7 +205,8 @@ const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 function greet(){
   run++;step=0;busy=false;chat=null;
   scroll.innerHTML='<div class="greet">'+MARK+'<h1>Hi i’m Lex!<br>How can I help?</h1><div class="chips">'+
-    CHIPS.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(c[0])+'</button>').join('')+'</div></div>';
+    CHIPS.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(c[0])+'</button>').join('')+'</div>'+
+    '<p class="legal">For details about how your data is handled, please refer to our <span class="legal-link">Privacy Policy.</span></p></div>';
   input.value='';sync();
 }
 function ensureChat(){
