@@ -63,9 +63,12 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .bot p{margin:0;animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .dock{flex:none;margin:0;padding:8px 16px 30px;background:var(--surface-default)}
-.field{height:56px;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
+.field{position:relative;height:56px;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
 .field:hover{border-color:var(--border-hover)}
-.field:focus-within{border-color:var(--border-focus)}
+.field:focus-within,.field.active{border-color:var(--border-focus)}
+.caret{display:none;position:absolute;top:17px;width:2px;height:22px;border-radius:1px;background:#0a84ff;animation:blink 1s steps(1) infinite}
+.field.active .caret{display:block}
+@keyframes blink{50%{opacity:0}}
 .field .pre{color:var(--icon-subdued);flex:none;display:grid}
 .field input{flex:1;border:0;outline:0;background:none;font:400 16px/22px var(--font-sans);color:var(--text-default);height:100%}
 .field input::placeholder{color:var(--text-subdued)}
@@ -297,6 +300,7 @@ function renderKeys(){
   kb.classList.toggle('caps',shift);
 }
 function put(t){
+  if(touch.matches){input.value+=t;input.dispatchEvent(new Event('input'));return}
   const s=input.selectionStart??input.value.length,e=input.selectionEnd??s;
   input.setRangeText(t,s,e,'end');input.dispatchEvent(new Event('input'));
 }
@@ -306,6 +310,7 @@ kb.addEventListener('click',e=>{
   const a=b.dataset.a;
   if(b.dataset.c!==undefined){put(shift?b.dataset.c.toUpperCase():b.dataset.c);shift=false;autoShift()}
   else if(a==='space'){put(' ');autoShift()}
+  else if(a==='del'&&touch.matches){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input'))}
   else if(a==='del'){
     const s=input.selectionStart,e2=input.selectionEnd;
     if(s!==e2)input.setRangeText('',s,e2,'end');else if(s>0)input.setRangeText('',s-1,s,'end');
@@ -322,6 +327,27 @@ input.addEventListener('blur',()=>phone.classList.remove('kbopen'));
 kb.addEventListener('transitionend',e=>{if(e.target===kb&&chat)down()});
 input.addEventListener('keydown',()=>{if(!touch.matches)setTimeout(()=>{autoShift();renderKeys()})});
 renderKeys();
+
+/* On iPhone the field never takes real focus, so iOS shows neither its own keyboard nor its
+   up/down/done bar. The Figma keyboard opens instead, with a drawn caret in the field. */
+if(touch.matches){
+  const field=input.closest('.field');
+  input.tabIndex=-1;input.setAttribute('aria-readonly','true');input.style.pointerEvents='none';
+  const caret=document.createElement('span');caret.className='caret';caret.setAttribute('aria-hidden','true');field.appendChild(caret);
+  const ctx=document.createElement('canvas').getContext('2d');
+  const placeCaret=()=>{
+    ctx.font='420 16px "Flex Sans", system-ui, sans-serif';
+    input.scrollLeft=input.scrollWidth;
+    const w=Math.min(ctx.measureText(input.value).width,input.clientWidth-2);
+    caret.style.left=(input.offsetLeft+w)+'px';
+  };
+  const openKb=()=>{mode='abc';shift=false;renderKeys();phone.classList.add('kbopen');field.classList.add('active');placeCaret()};
+  const closeKb=()=>{phone.classList.remove('kbopen');field.classList.remove('active')};
+  field.addEventListener('click',e=>{if(e.target.closest('.send'))return;openKb()});
+  input.addEventListener('input',placeCaret);
+  document.addEventListener('pointerdown',e=>{if(phone.classList.contains('kbopen')&&!e.target.closest('.field,.kb'))closeKb()});
+  $('#history').addEventListener('click',closeKb);
+}
 
 /* Previous chat sessions (sample data) */
 const SESSIONS=[
