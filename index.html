@@ -66,11 +66,20 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .field{position:relative;height:56px;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
 .field:hover{border-color:var(--border-hover)}
 .field:focus-within,.field.active{border-color:var(--border-focus)}
-.caret{display:none;position:absolute;top:17px;width:2px;height:22px;border-radius:1px;background:#0a84ff;animation:blink 1s steps(1) infinite}
-.field.active .caret{display:block}
-@keyframes blink{50%{opacity:0}}
+.fake{flex:1;min-width:0;height:22px;display:flex;align-items:center;overflow:hidden;white-space:pre;font:420 16px/22px var(--font-sans);color:var(--text-default);scrollbar-width:none}
+.fake .ft{flex:none}
+.fake .fph{flex:none;color:var(--text-subdued)}
+.input-ghost,.field input.ghost{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.caret{flex:none;width:2px;height:22px;margin:0 .5px;border-radius:1px;background:#0a84ff;animation:blink 1.06s ease-in-out infinite}
+.caret.solid{animation:none}
+@keyframes blink{0%,45%{opacity:1}55%,95%{opacity:0}100%{opacity:1}}
+/* Key callout shown while a letter is held, like iOS */
+.kpop{position:absolute;z-index:8;height:58px;transform:translate(-50%,-100%);margin-top:4px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);display:none;place-items:center;color:#000;font:400 34px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;pointer-events:none}
+.kpop.on{display:grid}
+.k.down{background:#c9ccd3}
+.k.mod.down,.k.wide.down,.k.ret.down{background:#c9ccd3}
 .field .pre{color:var(--icon-subdued);flex:none;display:grid}
-.field input{flex:1;border:0;outline:0;background:none;font:400 16px/22px var(--font-sans);color:var(--text-default);height:100%}
+.field input{flex:1;border:0;outline:0;background:none;font:420 16px/22px var(--font-sans);color:var(--text-default);height:100%}
 .field input::placeholder{color:var(--text-subdued)}
 .send{width:36px;height:36px;flex:none;border-radius:18px;border:0;background:var(--fill-brand);color:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .15s}
 .send:disabled{opacity:.35;cursor:default}
@@ -212,7 +221,7 @@ function greet(){
   scroll.innerHTML='<div class="greet">'+MARK+'<h1>Hi i’m Lex!<br>How can I help?</h1><div class="chips">'+
     CHIPS.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(c[0])+'</button>').join('')+'</div>'+
     '<p class="legal">For details about how your data is handled, please refer to our <span class="legal-link">Privacy Policy.</span></p></div>';
-  input.value='';sync();
+  input.value='';sync();if(window.__paintField)window.__paintField();
 }
 function ensureChat(){
   if(!chat){scroll.innerHTML='<div class="chat"></div>';chat=scroll.firstChild}
@@ -258,7 +267,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 $('#form').addEventListener('submit',e=>{
   e.preventDefault();
   const t=input.value.trim();if(!t||busy)return;
-  input.value='';sync();
+  input.value='';sync();if(window.__paintField)window.__paintField();
   const reply=step<SCRIPT.length?SCRIPT[step]:FALLBACK;step++;
   ask(t,reply);
 });
@@ -271,82 +280,145 @@ scroll.addEventListener('click',e=>{
   const me=run;
   setTimeout(()=>{if(me===run)ask(c[0],c[1])},220);
 });
-/* Simulated iOS keyboard: slides up while the reply field has focus. Real typing still works.
-   On touch devices the phone's own keyboard appears instead. */
-const phone=$('#phone'),kb=$('#kb'),keys=$('#keys');
-/* SF Symbols from the Figma keys: shift.fill, delete.left, return */
-const SHIFT='<svg width="22" height="21" viewBox="0 0 22 21" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M11 2 2.2 11.4h4.9v6.8h7.8v-6.8h4.9z"/></svg>';
-const SHIFT_ON=SHIFT;
+/* Simulated iOS keyboard: slides up while the reply field is active. On desktop the real
+   input keeps focus, so a physical keyboard works too. On iPhone the field never takes real
+   focus (that is what makes iOS show its own keyboard and the up/down/done bar); the text and
+   caret are drawn instead and behave like an iOS text field. */
+const phone=$('#phone'),kb=$('#kb'),keys=$('#keys'),field=input.closest('.field');
+/* SF Symbols: shift (off), shift.fill (on), capslock.fill, delete.left, return */
+const SHIFT_PATH='M11 2 2.2 11.4h4.9v6.8h7.8v-6.8h4.9z';
+const SHIFT='<svg width="22" height="23" viewBox="0 0 22 23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+SHIFT_PATH+'"/></svg>';
+const SHIFT_ON='<svg width="22" height="23" viewBox="0 0 22 23" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="'+SHIFT_PATH+'"/></svg>';
+const CAPS='<svg width="22" height="23" viewBox="0 0 22 23" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="'+SHIFT_PATH+'"/><rect x="7.1" y="20.2" width="7.8" height="1.6" rx=".8" stroke="none"/></svg>';
 const DEL='<svg width="25" height="19" viewBox="0 0 25 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8.2 1.5h13a2.3 2.3 0 0 1 2.3 2.3v11.4a2.3 2.3 0 0 1-2.3 2.3h-13L1.5 9.5z"/><path d="m11.6 6 7 7m0-7-7 7"/></svg>';
 const RET='<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 1.5v6.2a2.8 2.8 0 0 1-2.8 2.8H3"/><path d="M7.2 6.3 3 10.5l4.2 4.2"/></svg>';
 const LAYOUT={
   abc:['qwertyuiop','asdfghjkl','zxcvbnm'],
   num:['1234567890','-/:;()$&@"','.,?!\'']
 };
-let mode='abc',shift=false;
 const touch=matchMedia('(pointer: coarse)');
-/* Figma shows the lowercase plane by default, so there is no auto-shift; shift is one-shot */
-function autoShift(){}
+const TOUCH=touch.matches;
+let mode='abc',shift=false,caps=false,lastShiftTap=0,lastSpace=0;
+
+/* iOS sentence auto-capitalisation: shift turns on at the start of the field and after . ! ? + space */
+function autoShift(){if(caps)return;shift=mode==='abc'&&(/^\s*$/.test(input.value)||/[.!?]\s+$/.test(input.value))}
 function renderKeys(){
   const [r1,r2,r3]=LAYOUT[mode];
   const k=(c,cls='l')=>'<button type="button" tabindex="-1" class="k '+cls+'" data-c="'+esc(c)+'">'+esc(c)+'</button>';
-  const left=mode==='abc'?'<button type="button" tabindex="-1" class="k mod'+(shift?' on':'')+'" data-a="shift" aria-label="Shift">'+(shift?SHIFT_ON:SHIFT)+'</button>'
-                         :'<button type="button" tabindex="-1" class="k mod" data-a="none" style="font-size:18px;line-height:21px">#+=</button>';
+  const left=mode==='abc'
+    ?'<button type="button" tabindex="-1" class="k mod" data-a="shift" aria-label="Shift" aria-pressed="'+(shift||caps)+'">'+(caps?CAPS:shift?SHIFT_ON:SHIFT)+'</button>'
+    :'<button type="button" tabindex="-1" class="k mod" data-a="none" style="font-size:18px;line-height:21px">#+=</button>';
   keys.innerHTML=
     '<div class="row">'+[...r1].map(c=>k(c)).join('')+'</div>'+
     '<div class="row'+(mode==='abc'?' r2':'')+'">'+[...r2].map(c=>k(c)).join('')+'</div>'+
     '<div class="row r3">'+left+'<div class="mid">'+[...r3].map(c=>k(c)).join('')+'</div><button type="button" tabindex="-1" class="k mod" data-a="del" aria-label="Delete">'+DEL+'</button></div>'+
-    '<div class="row"><button type="button" tabindex="-1" class="k wide" data-a="mode">'+'ABC'+'</button><button type="button" tabindex="-1" class="k space" data-a="space" aria-label="Space"></button><button type="button" tabindex="-1" class="k ret" data-a="ret" aria-label="Return">'+RET+'</button></div>';
-  kb.classList.toggle('caps',shift);
+    '<div class="row"><button type="button" tabindex="-1" class="k wide" data-a="mode">'+(mode==='abc'?'123':'ABC')+'</button><button type="button" tabindex="-1" class="k space" data-a="space" aria-label="Space"></button><button type="button" tabindex="-1" class="k ret" data-a="ret" aria-label="Return">'+RET+'</button></div>';
+  kb.classList.toggle('caps',shift||caps);
 }
+/* Text editing. On iPhone the caret always sits at the end of the text, as after typing on iOS. */
+function changed(){input.dispatchEvent(new Event('input'))}
 function put(t){
-  if(touch.matches){input.value+=t;input.dispatchEvent(new Event('input'));return}
+  if(TOUCH){input.value+=t;changed();return}
   const s=input.selectionStart??input.value.length,e=input.selectionEnd??s;
-  input.setRangeText(t,s,e,'end');input.dispatchEvent(new Event('input'));
+  input.setRangeText(t,s,e,'end');changed();
 }
-kb.addEventListener('pointerdown',e=>e.preventDefault());
-kb.addEventListener('click',e=>{
-  const b=e.target.closest('.k');if(!b)return;
-  const a=b.dataset.a;
-  if(b.dataset.c!==undefined){put(shift?b.dataset.c.toUpperCase():b.dataset.c);shift=false;autoShift()}
-  else if(a==='space'){put(' ');autoShift()}
-  else if(a==='del'&&touch.matches){input.value=input.value.slice(0,-1);input.dispatchEvent(new Event('input'))}
-  else if(a==='del'){
-    const s=input.selectionStart,e2=input.selectionEnd;
-    if(s!==e2)input.setRangeText('',s,e2,'end');else if(s>0)input.setRangeText('',s-1,s,'end');
-    input.dispatchEvent(new Event('input'));autoShift();
+function del(word){
+  if(TOUCH||input.selectionStart===null){
+    input.value=word?input.value.replace(/\S*\s*$/,''):[...input.value].slice(0,-1).join('');changed();return;
   }
-  else if(a==='shift'){shift=!shift}
+  const s=input.selectionStart,e=input.selectionEnd;
+  if(s!==e)input.setRangeText('',s,e,'end');else if(s>0)input.setRangeText('',s-1,s,'end');
+  changed();
+}
+function press(b){
+  const a=b.dataset.a;
+  if(b.dataset.c!==undefined){
+    const c=b.dataset.c;put(shift||caps?c.toUpperCase():c);
+    if(!caps)shift=false;
+    if(mode==='num'&&c==="'"){mode='abc'}
+    autoShift();
+  }
+  else if(a==='space'){
+    const now=Date.now();
+    /* double-tap space after a word types ". " */
+    if(now-lastSpace<450&&/[A-Za-z0-9]\s$/.test(input.value)){input.value=input.value.slice(0,-1)+'. ';changed();lastSpace=0}
+    else{put(' ');lastSpace=now}
+    if(mode==='num')mode='abc';
+    autoShift();
+  }
+  else if(a==='del'){del(false);autoShift()}
+  else if(a==='shift'){
+    const now=Date.now();
+    if(caps){caps=false;shift=false}
+    else if(now-lastShiftTap<320){caps=true;shift=true}
+    else shift=!shift;
+    lastShiftTap=now;
+  }
   else if(a==='mode'){mode=mode==='abc'?'num':'abc';autoShift()}
-  else if(a==='ret'){$('#form').requestSubmit();mode='abc';autoShift()}
+  else if(a==='ret'){if(input.value.trim())$('#form').requestSubmit();mode='abc';caps=false;autoShift()}
   renderKeys();
+}
+
+/* Key press: pressed state and the letter callout on touch-down, commit on touch-up as iOS does.
+   Holding delete repeats, speeding up to whole words. */
+const pop=document.createElement('div');pop.className='kpop';pop.setAttribute('aria-hidden','true');phone.appendChild(pop);
+let held=null,repeatT=null,repeatN=0,repeated=false;
+function stopRepeat(){clearTimeout(repeatT);clearInterval(repeatT);repeatT=null}
+kb.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const b=e.target.closest('.k');if(!b)return;
+  held=b;b.classList.add('down');repeated=false;
+  if(b.classList.contains('l')){
+    const r=b.getBoundingClientRect(),p=phone.getBoundingClientRect();
+    pop.textContent=(shift||caps)&&mode==='abc'?b.dataset.c.toUpperCase():b.dataset.c;
+    pop.style.left=(r.left-p.left+r.width/2)+'px';pop.style.top=(r.top-p.top)+'px';pop.style.width=(r.width+14)+'px';
+    pop.classList.add('on');
+  }
+  if(b.dataset.a==='del'){
+    repeatN=0;
+    repeatT=setTimeout(()=>{repeatT=setInterval(()=>{repeated=true;repeatN++;del(repeatN>12);autoShift();renderKeys();held=null},repeatN>12?180:90)},450);
+  }
 });
+const release=e=>{
+  stopRepeat();pop.classList.remove('on');
+  const b=held;held=null;
+  kb.querySelectorAll('.k.down').forEach(x=>x.classList.remove('down'));
+  if(!b||repeated)return;
+  if(e.type==='pointerup'&&b.contains(e.target))press(b);
+};
+kb.addEventListener('pointerup',release);
+kb.addEventListener('pointercancel',release);
+kb.addEventListener('pointerleave',e=>{if(held){stopRepeat();pop.classList.remove('on');kb.querySelectorAll('.k.down').forEach(x=>x.classList.remove('down'));held=null}});
 send.addEventListener('pointerdown',e=>{if(phone.classList.contains('kbopen'))e.preventDefault()});
-input.addEventListener('focus',()=>{if(touch.matches)return;mode='abc';autoShift();renderKeys();phone.classList.add('kbopen')});
-input.addEventListener('blur',()=>phone.classList.remove('kbopen'));
 kb.addEventListener('transitionend',e=>{if(e.target===kb&&chat)down()});
-input.addEventListener('keydown',()=>{if(!touch.matches)setTimeout(()=>{autoShift();renderKeys()})});
 renderKeys();
 
-/* On iPhone the field never takes real focus, so iOS shows neither its own keyboard nor its
-   up/down/done bar. The Figma keyboard opens instead, with a drawn caret in the field. */
-if(touch.matches){
-  const field=input.closest('.field');
-  input.tabIndex=-1;input.setAttribute('aria-readonly','true');input.style.pointerEvents='none';
-  const caret=document.createElement('span');caret.className='caret';caret.setAttribute('aria-hidden','true');field.appendChild(caret);
-  const ctx=document.createElement('canvas').getContext('2d');
-  const placeCaret=()=>{
-    ctx.font='420 16px "Flex Sans", system-ui, sans-serif';
-    input.scrollLeft=input.scrollWidth;
-    const w=Math.min(ctx.measureText(input.value).width,input.clientWidth-2);
-    caret.style.left=(input.offsetLeft+w)+'px';
+if(!TOUCH){
+  input.addEventListener('focus',()=>{mode='abc';caps=false;autoShift();renderKeys();phone.classList.add('kbopen')});
+  input.addEventListener('blur',()=>phone.classList.remove('kbopen'));
+  input.addEventListener('input',()=>{if(!caps){autoShift();renderKeys()}});
+}else{
+  /* Drawn field: text, then the caret right after the last character; the placeholder sits after
+     the caret while empty. The caret stays solid while typing and blinks once idle. */
+  input.tabIndex=-1;input.setAttribute('aria-hidden','true');input.classList.add('ghost');
+  const shown=document.createElement('div');shown.className='fake';shown.setAttribute('role','textbox');shown.setAttribute('aria-label','Reply to Lex');
+  input.after(shown);
+  let idleT=null;
+  const paint=()=>{
+    const v=input.value,on=field.classList.contains('active');
+    shown.innerHTML=(v?'<span class="ft">'+esc(v)+'</span>':'')+(on?'<span class="caret'+(idleT?' solid':'')+'"></span>':'')+(v?'':'<span class="fph">Reply</span>');
+    shown.scrollLeft=shown.scrollWidth;
   };
-  const openKb=()=>{mode='abc';shift=false;renderKeys();phone.classList.add('kbopen');field.classList.add('active');placeCaret()};
-  const closeKb=()=>{phone.classList.remove('kbopen');field.classList.remove('active')};
+  const typing=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{idleT=null;paint()},550);paint()};
+  const openKb=()=>{if(field.classList.contains('active'))return;mode='abc';caps=false;autoShift();renderKeys();phone.classList.add('kbopen');field.classList.add('active');shown.setAttribute('aria-expanded','true');paint()};
+  const closeKb=()=>{phone.classList.remove('kbopen');field.classList.remove('active');paint()};
   field.addEventListener('click',e=>{if(e.target.closest('.send'))return;openKb()});
-  input.addEventListener('input',placeCaret);
-  document.addEventListener('pointerdown',e=>{if(phone.classList.contains('kbopen')&&!e.target.closest('.field,.kb'))closeKb()});
+  input.addEventListener('input',typing);
+  document.addEventListener('pointerdown',e=>{if(field.classList.contains('active')&&!e.target.closest('.field,.kb'))closeKb()});
   $('#history').addEventListener('click',closeKb);
+  $('#back').addEventListener('click',()=>{closeKb();setTimeout(paint)});
+  window.__paintField=paint;
+  paint();
 }
 
 /* Previous chat sessions (sample data) */
