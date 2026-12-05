@@ -258,6 +258,10 @@ async function ask(text,reply){
   const stop=spin(mark);
   await wait(Math.min(1700+reply.length*7,3200));if(me!==run)return;
   await stop();if(me!==run)return;
+  /* The mark is only the loader: once it lands upright it fades out and the reply takes its place */
+  await mark.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.6)'}],{duration:reduce.matches?1:160,easing:'ease-in',fill:'forwards'}).finished;
+  if(me!==run)return;
+  mark.remove();
   bot.classList.remove('typing');bot.removeAttribute('aria-label');
   bot.insertAdjacentHTML('beforeend',reply.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join(''));
   down();busy=false;sync();
@@ -437,7 +441,7 @@ function closeSheet(){phone.classList.remove('sheetopen');sheet.inert=true;$('#h
 function loadSession(s){
   greet();
   const c=ensureChat();
-  c.innerHTML=s.m.map(([w,t])=>w==='u'?'<div class="user">'+esc(t)+'</div>':'<div class="bot">'+BOT_MARK+'<p>'+esc(t)+'</p></div>').join('');
+  c.innerHTML=s.m.map(([w,t])=>w==='u'?'<div class="user">'+esc(t)+'</div>':'<div class="bot"><p>'+esc(t)+'</p></div>').join('');
   step=SCRIPT.length;
   requestAnimationFrame(down);
 }
