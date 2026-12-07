@@ -557,7 +557,8 @@ $('#ghClose').addEventListener('click',closeGetHelp);
 /* "Chat with us" opens Lex; the sheet closes behind it so the X lands back on the Help center */
 $('#chatWithUs').addEventListener('click',()=>{openLex();setTimeout(closeGetHelp,450)});
 $('#back').addEventListener('click',closeLex);
-$('#lex').inert=true;
+/* Start with Lex already open over the Help center (no slide-in); the X still closes it to the Help center */
+const lexEl=$('#lex');lexEl.style.transition='none';openLex();lexEl.offsetHeight;lexEl.style.transition='';
 greet();
 }
 </script>
