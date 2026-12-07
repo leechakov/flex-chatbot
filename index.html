@@ -37,6 +37,7 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .status .levels{position:absolute;right:0;width:35.75%;top:0;height:54px}
 .status .levels svg{position:absolute;left:50%;top:23px;transform:translateX(-40.25px);display:block}
 .nav{height:54px;flex:none;margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.nav-title{flex:1;min-width:0;margin:0;text-align:center;font:700 22px/28px var(--font-sans);color:var(--text-default);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav button{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:22px;color:var(--icon-default);cursor:pointer}
 .nav button:hover{background:var(--fill-selection-base)}
 .nav button:focus-visible{outline:2px solid var(--border-focus)}
@@ -234,6 +235,7 @@ html.kbup .dock{padding-bottom:8px}
     </div>
     <div class="nav">
       <button id="back" aria-label="Close Lex"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 13.852l-4.674 4.674c-.25.25-.558.374-.926.374s-.677-.125-.926-.374c-.25-.249-.374-.558-.374-.926s.125-.677.374-.926L10.147 12 5.474 7.326C5.224 7.077 5.1 6.768 5.1 6.4s.125-.677.374-.926C5.723 5.225 6.032 5.1 6.4 5.1s.677.125.926.374L12 10.148l4.674-4.674c.249-.249.558-.374.926-.374s.676.125.926.374c.249.25.374.558.374.926s-.125.677-.374.926L13.852 12l4.674 4.674c.249.249.374.558.374.926s-.125.677-.374.926c-.25.249-.558.374-.926.374s-.677-.125-.926-.374z"/></svg></button>
+      <h2 class="nav-title">Flex Support</h2>
       <button id="history" aria-label="Previous chats" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.85 7.486V11.85l3.273 2.182M22.2 11.85c0 5.716-4.634 10.35-10.35 10.35S1.5 17.566 1.5 11.85 6.134 1.5 11.85 1.5 22.2 6.134 22.2 11.85z"/></svg></button>
     </div>
     <div class="scroll" id="scroll" aria-live="polite"></div>
