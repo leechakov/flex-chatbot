@@ -65,14 +65,14 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .bot p{margin:0;animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .dock{flex:none;margin:0;padding:8px 16px 30px;background:var(--surface-default)}
-.field{position:relative;height:56px;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
+.field{position:relative;min-height:56px;display:flex;align-items:flex-end;gap:6px;padding:0 10px 0 12px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-default)}
 .field:hover{border-color:var(--border-hover)}
 .field:focus-within,.field.active{border-color:var(--border-focus)}
-.fake{flex:1;min-width:0;height:22px;display:flex;align-items:center;overflow:hidden;white-space:pre;font:420 16px/22px var(--font-sans);color:var(--text-default);scrollbar-width:none}
-.fake .ft{flex:none}
-.fake .fph{flex:none;color:var(--text-subdued)}
-.input-ghost,.field input.ghost{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.caret{flex:none;width:2px;height:22px;margin:0 .5px;border-radius:1px;background:#0a84ff;animation:blink 1.06s ease-in-out infinite}
+/* Text wraps onto new lines and the field grows with it (up to 5 lines, then scrolls); the icon and send button stay on the bottom line */
+.fake{flex:1;min-width:0;max-height:142px;margin:0;padding:16px 0;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:420 16px/22px var(--font-sans);color:var(--text-default);scrollbar-width:none}
+.fake .fph{color:var(--text-subdued)}
+.input-ghost,.field textarea.ghost{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.caret{display:inline-block;vertical-align:top;width:2px;height:22px;margin:0 .5px;border-radius:1px;background:#0a84ff;animation:blink 1.06s ease-in-out infinite}
 .caret.solid{animation:none}
 @keyframes blink{0%,45%{opacity:1}55%,95%{opacity:0}100%{opacity:1}}
 /* Key callout shown while a letter is held, like iOS */
@@ -80,17 +80,17 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .kpop.on{display:grid}
 .k.down{background:#c9ccd3}
 .k.mod.down,.k.wide.down,.k.ret.down{background:#c9ccd3}
-.field .pre{color:var(--icon-subdued);flex:none;display:grid}
-.field input{flex:1;border:0;outline:0;background:none;font:420 16px/22px var(--font-sans);color:var(--text-default);height:100%}
-.field input::placeholder{color:var(--text-subdued)}
-.send{width:36px;height:36px;flex:none;border-radius:18px;border:0;background:var(--fill-brand);color:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .15s}
+.field .pre{color:var(--icon-subdued);flex:none;display:grid;margin-bottom:15px}
+.field textarea{flex:1;min-width:0;display:block;margin:0;padding:16px 0;border:0;outline:0;resize:none;background:none;font:420 16px/22px var(--font-sans);color:var(--text-default);height:54px;max-height:142px;overflow-y:auto;scrollbar-width:none}
+.field textarea::placeholder{color:var(--text-subdued)}
+.send{width:36px;height:36px;flex:none;margin-bottom:9px;border-radius:18px;border:0;background:var(--fill-brand);color:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .15s}
 .send:disabled{opacity:.35;cursor:default}
 .send:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
 .phone{--kbh:309px;--dockh:94px}
 .dock{position:absolute;left:0;right:0;bottom:0;z-index:3;transition:padding .28s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1)}
 .phone.kbopen .dock{bottom:var(--kbh)}
-.scroll{padding-bottom:calc(var(--dockh) + 16px)}
-.scroll:has(.chat){padding-bottom:calc(var(--dockh) + var(--kbh) + 16px)}
+.scroll{padding-bottom:calc(var(--dockh) + var(--fieldx,0px) + 16px)}
+.scroll:has(.chat){padding-bottom:calc(var(--dockh) + var(--fieldx,0px) + var(--kbh) + 16px)}
 .phone.kbopen .dock{padding-bottom:8px}
 /* iOS 27 Liquid Glass keyboard, from Figma "keyboard" (8:9685): 309pt, 27pt top corners, 43pt keys at 8.5pt radius */
 .kb{position:absolute;left:0;right:0;bottom:0;z-index:4;flex:none;height:0;overflow:hidden;border-radius:27px 27px 0 0;background:#e6e9ed;transition:height .28s cubic-bezier(.2,.8,.2,1)}
@@ -238,7 +238,7 @@ html.kbup .dock{padding-bottom:8px}
     <form class="dock" id="form" autocomplete="off">
       <div class="field">
         <span class="pre" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.95 21c-1.367 0-2.533-.483-3.5-1.45C3.483 18.583 3 17.417 3 16.05c0-.667.125-1.3.375-1.9s.608-1.133 1.075-1.6l2.625-2.625c.2-.2.437-.3.712-.3.276 0 .513.1.713.3.2.2.3.433.3.7 0 .267-.1.5-.3.7l-2.65 2.65c-.283.283-.496.604-.637.962A3.006 3.006 0 0 0 5 16.05c0 .817.288 1.512.863 2.087C6.438 18.712 7.133 19 7.95 19c.383 0 .758-.07 1.125-.212.367-.142.692-.355.975-.638l2.625-2.65c.2-.183.433-.275.7-.275.267 0 .5.1.7.3.2.2.3.433.3.7 0 .267-.1.5-.3.7l-2.625 2.625c-.467.467-1 .825-1.6 1.075S8.617 21 7.95 21zM9.2 14.8c-.2-.2-.3-.437-.3-.712 0-.276.1-.513.3-.713l4.175-4.175c.2-.2.438-.3.712-.3.276 0 .513.1.713.3.2.2.3.438.3.713 0 .274-.1.512-.3.712L10.625 14.8c-.2.2-.437.3-.712.3-.276 0-.513-.1-.713-.3zm6.3-.725c-.2-.2-.3-.433-.3-.7 0-.267.1-.5.3-.7l2.65-2.625c.283-.283.492-.6.625-.95.133-.35.2-.717.2-1.1 0-.833-.283-1.542-.85-2.125C17.558 5.292 16.858 5 16.025 5c-.383 0-.754.07-1.113.212a2.8 2.8 0 0 0-.962.638L11.325 8.5c-.2.2-.433.3-.7.3-.267 0-.5-.1-.7-.3-.2-.2-.3-.437-.3-.712 0-.276.1-.513.3-.713L12.55 4.45c.467-.467 1-.825 1.6-1.075S15.383 3 16.05 3c1.367 0 2.53.483 3.488 1.45.958.967 1.437 2.142 1.437 3.525 0 .65-.12 1.275-.362 1.875-.242.6-.596 1.133-1.063 1.6l-2.625 2.625c-.2.2-.438.3-.712.3-.276 0-.513-.1-.713-.3z"/></svg></span>
-        <input id="msg" placeholder="Ask anything" aria-label="Reply to Lex">
+        <textarea id="msg" rows="1" placeholder="Ask anything" aria-label="Reply to Lex"></textarea>
         <button class="send" id="send" aria-label="Send" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(90deg)"><path d="M8.6 13.325l4.35 4.349c.266.266.397.58.394.94-.004.361-.138.675-.404.94-.266.25-.58.376-.94.38-.361.004-.675-.127-.94-.393l-6.6-6.6a1.4 1.4 0 0 1-.39-.94c0-.171.033-.338.098-.502.065-.164.162-.31.29-.438l6.614-6.614c.259-.259.568-.388.928-.388.36 0 .672.13.938.388.266.266.4.581.4.946 0 .364-.134.68-.4.945L8.602 10.675h10.553c.368 0 .681.129.939.386.257.258.386.57.386.939s-.129.681-.386.939a1.278 1.278 0 0 1-.939.386z"/></svg></button>
       </div>
     </form>
@@ -309,7 +309,15 @@ function ensureChat(){
   return chat;
 }
 function down(){scroll.scrollTop=scroll.scrollHeight}
-function sync(){send.disabled=busy||!input.value.trim()}
+function sync(){send.disabled=busy||!input.value.trim();fit()}
+/* Grow the field with its text; keep the newest message in view above it */
+function fit(){
+  const f=input.closest('.field');if(!f)return;
+  if(!input.classList.contains('ghost')){input.style.height='54px';input.style.height=Math.min(input.scrollHeight,142)+'px'}
+  const x=Math.max(0,f.offsetHeight-56),prev=fit.x||0;
+  if(x!==prev){fit.x=x;const atEnd=scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<4;$('#phone').style.setProperty('--fieldx',x+'px');if(atEnd||x>prev)scroll.scrollTop+=x-prev}
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#form').requestSubmit()}});
 
 /* Aura FlexLoader "Pulse Turn": the mark pulses (0.95 > 1 > 0.95) and turns a quarter on each beat;
    the fourth turn runs on to a full extra half turn, all on cubic-bezier(0.4,0,0.2,1), 4.5s per cycle.
@@ -501,7 +509,7 @@ if(!TOUCH){
   const paint=()=>{
     const v=input.value,on=field.classList.contains('active');
     shown.innerHTML=(v?'<span class="ft">'+esc(v)+'</span>':'')+(on?'<span class="caret'+(idleT?' solid':'')+'"></span>':'')+(v?'':'<span class="fph">'+esc(input.placeholder)+'</span>');
-    shown.scrollLeft=shown.scrollWidth;
+    shown.scrollTop=shown.scrollHeight;fit();
   };
   const typing=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{idleT=null;paint()},550);paint()};
   const openKb=()=>{if(field.classList.contains('active'))return;mode='abc';caps=false;autoShift();renderKeys();phone.classList.add('kbopen');field.classList.add('active');shown.setAttribute('aria-expanded','true');paint()};
