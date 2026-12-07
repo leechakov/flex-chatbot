@@ -58,7 +58,7 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .chat{display:flex;flex-direction:column;gap:24px}
 .user{align-self:flex-end;width:fit-content;max-width:min(275px,100%);background:#ecebe4;color:var(--text-default);padding:12px;border-radius:12px 12px 0 12px;font:500 16px/22px var(--font-sans);overflow-wrap:anywhere;animation:in .22s ease-out}
 .bot{max-width:320px;display:flex;flex-direction:column;gap:8px;font:500 16px/22px var(--font-sans)}
-.bot .mark{width:12px;height:12px;color:var(--icon-brand);transform-origin:50% 50%}
+.bot .mark{width:18px;height:18px;color:var(--icon-brand);transform-origin:50% 50%}
 .bot .mark{flex:none;overflow:visible}
 .bot p{margin:0;animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -230,18 +230,26 @@ function ensureChat(){
 function down(){scroll.scrollTop=scroll.scrollHeight}
 function sync(){send.disabled=busy||!input.value.trim()}
 
-/* Spin + pause loop: one full turn, a short rest, repeat. On stop, the current turn finishes so the mark lands upright. */
+/* Aura FlexLoader "Pulse Turn": the mark pulses (0.95 > 1 > 0.95) and turns a quarter on each beat;
+   the fourth turn runs on to a full extra half turn, all on cubic-bezier(0.4,0,0.2,1), 4.5s per cycle.
+   Stopping lets the current beat finish, so the mark always comes to rest upright. */
 function spin(el){
-  let stopped=false,done;
+  let stopped=false,done,beat=0,rot=0;
   const finished=new Promise(r=>done=r);
-  const turn=()=>{
+  const E='cubic-bezier(0.4,0,0.2,1)';
+  const next=()=>{
     if(stopped){done();return}
-    const a=reduce.matches
-      ? el.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:900,easing:'ease-in-out'})
-      : el.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:700,easing:'cubic-bezier(0.4,0,0.2,1)'});
-    a.onfinish=()=>{if(stopped){done();return}setTimeout(turn,450)};
+    if(reduce.matches){const a=el.animate([{opacity:1},{opacity:.4},{opacity:1}],{duration:1125,easing:'ease-in-out'});a.onfinish=next;return}
+    const turn=beat%4===3?270:90;
+    const a=el.animate([
+      {transform:`rotate(${rot}deg) scale(.95)`,easing:E},
+      {transform:`rotate(${rot}deg) scale(1)`,offset:405/1125,easing:E},
+      {transform:`rotate(${rot}deg) scale(.95)`,offset:765/1125,easing:E},
+      {transform:`rotate(${rot+turn}deg) scale(.95)`}
+    ],{duration:1125});
+    a.onfinish=()=>{rot=(rot+turn)%360;beat++;next()};
   };
-  turn();
+  next();
   return ()=>{stopped=true;return finished};
 }
 
@@ -272,6 +280,7 @@ $('#form').addEventListener('submit',e=>{
   e.preventDefault();
   const t=input.value.trim();if(!t||busy)return;
   input.value='';sync();if(window.__paintField)window.__paintField();
+  if(window.__closeKb)window.__closeKb();else input.blur();
   const reply=step<SCRIPT.length?SCRIPT[step]:FALLBACK;step++;
   ask(t,reply);
 });
@@ -416,6 +425,7 @@ if(!TOUCH){
   const typing=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{idleT=null;paint()},550);paint()};
   const openKb=()=>{if(field.classList.contains('active'))return;mode='abc';caps=false;autoShift();renderKeys();phone.classList.add('kbopen');field.classList.add('active');shown.setAttribute('aria-expanded','true');paint()};
   const closeKb=()=>{phone.classList.remove('kbopen');field.classList.remove('active');paint()};
+  window.__closeKb=closeKb;
   field.addEventListener('click',e=>{if(e.target.closest('.send'))return;openKb()});
   input.addEventListener('input',typing);
   document.addEventListener('pointerdown',e=>{if(field.classList.contains('active')&&!e.target.closest('.field,.kb'))closeKb()});
