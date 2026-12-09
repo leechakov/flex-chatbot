@@ -145,7 +145,8 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .rate p{margin:0}
 .rate .btn{padding:0 24px}
 /* Share your feedback: full-screen page like Chat history (Figma 40:15073 / 40:15366) */
-.phone.fbopen #fb{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#fb{transform:translateY(100%);transition:transform .4s cubic-bezier(.32,.72,0,1),visibility 0s .4s}
+.phone.fbopen #fb{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.32,.72,0,1)}
 .fbc{flex:1;min-height:0;overflow-y:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:32px}
 .fbq{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;border:0;min-width:0}
 .fbl{margin:0;padding:0;font:600 16px/22px var(--font-sans);color:var(--text-default)}
