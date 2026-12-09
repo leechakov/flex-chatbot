@@ -91,6 +91,9 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .dock{position:absolute;left:0;right:0;bottom:0;z-index:3;transition:padding .28s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1)}
 .phone.kbopen .dock{bottom:var(--kbh)}
 .enddock{position:absolute;left:0;right:0;bottom:0;z-index:3;display:none;padding:16px 24px 34px;background:var(--surface-default)}
+.enddock{flex-direction:column;gap:16px}
+.endmsg{margin:0;text-align:center;font:500 16px/22px var(--font-sans);color:var(--text-default)}
+.endbtns{display:flex;flex-direction:column;gap:12px}
 .enddock .btn{width:100%}
 .phone.closed .enddock{display:flex}
 .phone.closed #form{display:none}
@@ -265,7 +268,7 @@ html.kbup .dock{padding-bottom:8px}
       <button id="history" aria-label="Chat history" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.85 7.486V11.85l3.273 2.182M22.2 11.85c0 5.716-4.634 10.35-10.35 10.35S1.5 17.566 1.5 11.85 6.134 1.5 11.85 1.5 22.2 6.134 22.2 11.85z"/></svg></button>
     </div>
     <div class="scroll" id="scroll" aria-live="polite"></div>
-    <div class="enddock" id="endDock"><button type="button" class="btn pri" id="newChat">Start a new chat</button></div>
+    <div class="enddock" id="endDock"><p class="endmsg" id="endMsg" role="status">This chat has ended due to inactivity.</p><div class="endbtns"><button type="button" class="btn pri" id="rateBtn">Rate your experience</button><button type="button" class="btn sec" id="newChat">Start a new chat</button></div></div>
     <form class="dock" id="form" autocomplete="off">
       <div class="field">
         <span class="pre" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.95 21c-1.367 0-2.533-.483-3.5-1.45C3.483 18.583 3 17.417 3 16.05c0-.667.125-1.3.375-1.9s.608-1.133 1.075-1.6l2.625-2.625c.2-.2.437-.3.712-.3.276 0 .513.1.713.3.2.2.3.433.3.7 0 .267-.1.5-.3.7l-2.65 2.65c-.283.283-.496.604-.637.962A3.006 3.006 0 0 0 5 16.05c0 .817.288 1.512.863 2.087C6.438 18.712 7.133 19 7.95 19c.383 0 .758-.07 1.125-.212.367-.142.692-.355.975-.638l2.625-2.65c.2-.183.433-.275.7-.275.267 0 .5.1.7.3.2.2.3.433.3.7 0 .267-.1.5-.3.7l-2.625 2.625c-.467.467-1 .825-1.6 1.075S8.617 21 7.95 21zM9.2 14.8c-.2-.2-.3-.437-.3-.712 0-.276.1-.513.3-.713l4.175-4.175c.2-.2.438-.3.712-.3.276 0 .513.1.713.3.2.2.3.438.3.713 0 .274-.1.512-.3.712L10.625 14.8c-.2.2-.437.3-.712.3-.276 0-.513-.1-.713-.3zm6.3-.725c-.2-.2-.3-.433-.3-.7 0-.267.1-.5.3-.7l2.65-2.625c.283-.283.492-.6.625-.95.133-.35.2-.717.2-1.1 0-.833-.283-1.542-.85-2.125C17.558 5.292 16.858 5 16.025 5c-.383 0-.754.07-1.113.212a2.8 2.8 0 0 0-.962.638L11.325 8.5c-.2.2-.433.3-.7.3-.267 0-.5-.1-.7-.3-.2-.2-.3-.437-.3-.712 0-.276.1-.513.3-.713L12.55 4.45c.467-.467 1-.825 1.6-1.075S15.383 3 16.05 3c1.367 0 2.53.483 3.488 1.45.958.967 1.437 2.142 1.437 3.525 0 .65-.12 1.275-.362 1.875-.242.6-.596 1.133-1.063 1.6l-2.625 2.625c-.2.2-.438.3-.712.3-.276 0-.513-.1-.713-.3z"/></svg></span>
@@ -348,7 +351,7 @@ let step=0,busy=false,chat=null,run=0;
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function greet(){
-  run++;step=0;busy=false;chat=null;phone&&phone.classList.remove('closed');
+  run++;step=0;busy=false;chat=null;phone&&phone.classList.remove('closed');clearTimeout(window.idleT);if(typeof idleT!=='undefined'){clearTimeout(idleT);idleT=null}
   scroll.innerHTML='<div class="greet">'+LEX_LOGO+'<h1>Hi i’m Lex!<br>How can I help?</h1><div class="chips">'+
     CHIPS.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(c[0])+'</button>').join('')+'</div>'+
     '<p class="legal">For details about how your data is handled, please refer to our <span class="legal-link">Privacy Policy.</span></p></div>';
@@ -396,7 +399,7 @@ async function ask(text,reply){
   if(busy)return;
   const me=run;busy=true;sync();
   const c=ensureChat();
-  c.querySelectorAll('.tag').forEach(t=>t.remove());
+  clearTimeout(idleT);c.querySelectorAll('.tag').forEach(t=>t.remove());
   c.insertAdjacentHTML('beforeend','<div class="user">'+esc(text)+'</div>');
   down();
   await wait(450);if(me!==run)return;
@@ -411,20 +414,18 @@ async function ask(text,reply){
   if(me!==run)return;
   mark.remove();
   bot.classList.remove('typing');bot.removeAttribute('aria-label');
-  /* Once the script is done, the person's next message closes the session: Lex answers with the feedback ask */
-  if(reply===RATE){
-    const see=watching();bot.remove();
-    if(window.__closeKb)window.__closeKb();else input.blur();
-    phone.classList.add('closed');busy=false;sync();
-    c.insertAdjacentHTML('beforeend','<div class="rate"><p>Overall, how would you rate your support experience?</p><button type="button" class="btn pri" data-rate>Rate your experience</button></div>');
-    if(see)down();return;
-  }
   /* "New" only when the reply lands where the person can't see it: scrolled up, on another page, Lex closed or the app in the background */
   const unseen=!watching();
   bot.insertAdjacentHTML('beforeend',(unseen?'<span class="tag" aria-label="New reply">New</span>':'')+reply.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join(''));
   if(!unseen)down();busy=false;sync();
+  if(step>=SCRIPT.length)armIdle();
 }
-const RATE='\u0000rate';
+const RATE="You’re welcome! If anything else comes up, I’m here to help.";
+/* Once the scripted conversation is done, the chat ends after a stretch of inactivity (20s in the prototype). Typing or sending resets it */
+const IDLE_MS=(window.__idleMs||20000);let idleT=null;
+function armIdle(){clearTimeout(idleT);const me=run;idleT=setTimeout(()=>{if(me===run&&!busy)endSession()},IDLE_MS)}
+function endSession(){clearTimeout(idleT);if(window.__closeKb)window.__closeKb();else input.blur();$('#endMsg').textContent='This chat has ended due to inactivity.';$('#rateBtn').hidden=false;phone.classList.add('closed')}
+input.addEventListener('input',()=>{if(idleT&&step>=SCRIPT.length)armIdle()});
 function watching(){return document.visibilityState==='visible'&&phone.classList.contains('lexopen')&&!phone.classList.contains('histopen')&&!phone.classList.contains('fbopen')&&scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<48}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -626,8 +627,8 @@ function closeFb(){phone.classList.remove('fbopen');fbEl.inert=true;$('#lex').qu
 stars.forEach(b=>b.addEventListener('click',()=>setRating(+b.dataset.v)));
 $('#stars').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();const v=Math.min(5,Math.max(1,(rating||0)+d));setRating(v);stars[v-1].focus()});
 $('#fbClose').addEventListener('click',closeFb);
-fbSubmit.addEventListener('click',()=>{if(!rating)return;closeFb();if(rateBox){const b=rateBox.querySelector('[data-rate]');if(b)b.remove();rateBox.insertAdjacentHTML('beforeend','<p>Thanks for sharing your feedback.</p>');down()}});
-scroll.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(b)openFb(b.closest('.rate'))});
+fbSubmit.addEventListener('click',()=>{if(!rating)return;closeFb();$('#endMsg').textContent='Thanks for sharing your feedback.';$('#rateBtn').hidden=true;$('#newChat').focus({preventScroll:true,focusVisible:false})});
+$('#rateBtn').addEventListener('click',()=>openFb(null));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(phone.classList.contains('fbopen'))closeFb();else if(phone.classList.contains('histopen'))closeSheet()});
 
 function openLex(){phone.classList.add('lexopen');$('#hc').inert=true;$('#lex').inert=false}
