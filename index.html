@@ -159,6 +159,11 @@ body{background:var(--stage);font-family:var(--font-sans);display:grid;place-ite
 .fbt:hover{border-color:var(--border-hover)}
 .fbt:focus{border-color:var(--border-focus)}
 .btn.pri:disabled{background:#ecebe4;color:#a9a69c;cursor:default}
+/* Desktop-only state jumper (not part of the design) */
+.jump{position:fixed;top:16px;right:16px;z-index:50;display:none;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:#fff;border:1px solid var(--border-default);box-shadow:0 4px 16px rgba(34,34,34,.08);font:600 13px/18px var(--font-sans);color:var(--text-subdued)}
+.jump select{appearance:none;-webkit-appearance:none;height:32px;padding:0 32px 0 12px;border:0;border-radius:999px;background:#f5f5f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23222' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;font:500 14px/20px var(--font-sans);color:var(--text-default);cursor:pointer}
+.jump select:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+@media (min-width:640px) and (pointer:fine){.jump{display:flex}}
 .btn{height:48px;border-radius:var(--radius-full);font:700 16px/22px var(--font-sans);cursor:pointer}
 .btn.pri{background:var(--fill-brand);color:var(--text-onDark);border:0}
 .btn.sec{background:none;color:#7348f6;border:2px solid #7348f6}
@@ -227,6 +232,14 @@ html.kbup .dock{padding-bottom:8px}
 </style>
 </head>
 <body>
+<div class="jump" id="jump"><label for="jumpSel">Jump to</label><select id="jumpSel">
+<option value="" selected disabled>Choose a state…</option>
+<optgroup label="Help center"><option value="hc">Help center</option><option value="gethelp">Get help sheet</option></optgroup>
+<optgroup label="New chat"><option value="greet">Greeting</option><option value="typing">Typing first message</option><option value="multiline">Typing, multi-line</option></optgroup>
+<optgroup label="Conversation"><option value="loading">Lex typing (loader)</option><option value="reply1">Lex reply</option><option value="reply2">Customer reply and Lex reply</option><option value="unseen">“New” on an unseen reply</option></optgroup>
+<optgroup label="End of chat"><option value="ended">Chat ended</option><option value="fbEmpty">Share your feedback, empty</option><option value="fbFilled">Share your feedback, filled</option><option value="fbDone">Feedback submitted</option></optgroup>
+<optgroup label="History"><option value="history">Chat history</option></optgroup>
+</select></div>
 <div class="wrap">
   <div class="phone" id="phone">
     <!-- Help center (Figma Help center 2026, node 368:86971): the screen under Lex -->
@@ -650,6 +663,38 @@ $('#back').addEventListener('click',closeLex);
 /* Start with Lex already open over the Help center (no slide-in); the X still closes it to the Help center */
 const lexEl=$('#lex');lexEl.style.transition='none';openLex();lexEl.offsetHeight;lexEl.style.transition='';
 greet();
+/* State jumper: rebuild any state instantly (desktop only) */
+{
+  const U1='Can you help me reschedule my upcoming payment to next Friday?',U2='That is correct. Thank you!';
+  let stopSpin=null;
+  const paras=t=>t.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('');
+  function reset(){
+    if(stopSpin){stopSpin();stopSpin=null}
+    clearTimeout(idleT);closeFb();if(phone.classList.contains('histopen'))closeSheet();closeGetHelp();
+    if(window.__closeKb)window.__closeKb();input.blur();
+    const l=$('#lex');l.style.transition='none';openLex();l.offsetHeight;l.style.transition='';
+    greet();
+  }
+  function build(html,s){const c=ensureChat();c.innerHTML=html;step=s;requestAnimationFrame(down)}
+  function type(t){input.focus({preventScroll:true});input.value=t;input.dispatchEvent(new Event('input'));if(window.__paintField)window.__paintField()}
+  const S={
+    hc(){reset();const l=$('#lex');l.style.transition='none';if(window.__closeKb)window.__closeKb();phone.classList.remove('lexopen');l.inert=true;$('#hc').inert=false;l.offsetHeight;l.style.transition=''},
+    gethelp(){S.hc();openGetHelp()},
+    greet(){reset()},
+    typing(){reset();type('Can you help me reschedule my')},
+    multiline(){reset();type(U1)},
+    loading(){reset();build('<div class="user">'+esc(U1)+'</div><div class="bot typing" aria-label="Lex is typing">'+BOT_MARK+'</div>',1);busy=true;sync();stopSpin=spin(scroll.querySelector('.mark'))},
+    reply1(){reset();build('<div class="user">'+esc(U1)+'</div><div class="bot">'+paras(SCRIPT[0])+'</div>',1)},
+    reply2(){reset();build('<div class="user">'+esc(U1)+'</div><div class="bot">'+paras(SCRIPT[0])+'</div><div class="user">'+esc(U2)+'</div><div class="bot">'+paras(SCRIPT[1])+'</div>',2)},
+    unseen(){reset();build('<div class="user">'+esc(U1)+'</div><div class="bot">'+paras(SCRIPT[0])+'</div><div class="user">'+esc(U2)+'</div><div class="bot"><span class="tag" data-o="1" aria-label="New reply">New</span>'+paras(SCRIPT[1])+'</div>',2)},
+    ended(){S.reply2();endSession()},
+    fbEmpty(){S.ended();openFb(null)},
+    fbFilled(){S.fbEmpty();setRating(4);fbText.value='I really liked the answer so much that I wrote multiple lines of text to say that it was really super duper great. Thank you AI.'},
+    fbDone(){S.ended();$('#endMsg').textContent='Thanks for sharing your feedback.';$('#rateBtn').hidden=true},
+    history(){reset();openSheet()}
+  };
+  $('#jumpSel').addEventListener('change',e=>{const f=S[e.target.value];if(f)f()});
+}
 }
 </script>
 <script>
